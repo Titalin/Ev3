@@ -1,23 +1,9 @@
 export const environment = {
   production: true,
-
-  // API Gateway RATE
-  apiBaseUrl:
-    'https://ev4-production.up.railway.app',
-
-  // Authorization Server
-  authServerUrl:
-    'https://ev3-production-c80cecf8.up.railway.app',
-
+  apiBaseUrl: 'https://ev3-production-c80cecf8.up.railway.app/api',
+  authServerUrl: 'https://ev3-production-682043c0.up.railway.app',
   clientId: 'frontend-client',
-
-  // Dirección pública del frontend Angular
-  redirectUri:
-    'https://ev3-production-52b26df1.up.railway.app/',
-
-  postLogoutRedirectUri:
-    'https://ev3-production-52b26df1.up.railway.app/',
-
-  scope:
-    'openid profile entity-a.read entity-a.write entity-b.read entity-b.write'
+  redirectUri: 'https://ev3-production-471d12e6.up.railway.app',
+  postLogoutRedirectUri: 'https://ev3-production-471d12e6.up.railway.app',
+  scope: 'openid profile entity-a.read entity-a.write entity-b.read entity-b.write'
 };
