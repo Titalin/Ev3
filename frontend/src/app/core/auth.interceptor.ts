@@ -7,6 +7,7 @@ import { environment } from '../../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const oauth = inject(OAuthService);
+  const router = inject(Router);
   // Solo las llamadas a la API del Gateway llevan Bearer; el auth-server
   // (token, jwks, logout) lo maneja la librería por su cuenta.
   if (req.url.startsWith(environment.apiBaseUrl)) {
@@ -17,7 +18,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: unknown) => {
       if (err instanceof HttpErrorResponse && err.status === 401) {
         oauth.logOut();
-        inject(Router).navigateByUrl('/login');
+        router.navigateByUrl('/login');
       }
       return throwError(() => err);
     })
