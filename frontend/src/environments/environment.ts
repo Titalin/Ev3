@@ -3,7 +3,7 @@ export const environment = {
 
   // API Gateway RATE
   apiBaseUrl:
-    'https://ev4-production.up.railway.app/api',
+    'https://ev4-production.up.railway.app',
 
   // Authorization Server
   authServerUrl:
