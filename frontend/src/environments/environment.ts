@@ -6,5 +6,5 @@ export const environment = {
   redirectUri: 'https://ev3-production-471d12e6.up.railway.app',
   postLogoutRedirectUri: 'https://ev3-production-471d12e6.up.railway.app',
   scope: 'openid profile entity-a.read entity-a.write entity-b.read entity-b.write'
-  port: '80'
+  PORT: '80'
 };
