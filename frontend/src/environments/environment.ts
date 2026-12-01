@@ -3,11 +3,11 @@ export const environment = {
 
   // API Gateway RATE
   apiBaseUrl:
-    'https://ev3-production-c80cecf8.up.railway.app',
+    'https://ev4-production.up.railway.app/api',
 
   // Authorization Server
   authServerUrl:
-    'https://ev4-production.up.railway.app/api',
+    'https://ev3-production-c80cecf8.up.railway.app',
 
   clientId: 'frontend-client',
 
