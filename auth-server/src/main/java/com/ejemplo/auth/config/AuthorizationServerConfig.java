@@ -50,36 +50,26 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
-/**
- * Spring Authorization Server (Spring Security 7 / Spring Boot 4).
- * Usuarios y clientes en memoria: solo para desarrollo local.
- */
 @Configuration
 @EnableWebSecurity
 public class AuthorizationServerConfig {
 
-    /** 1) Endpoints del protocolo: /oauth2/authorize, /oauth2/token, /oauth2/jwks, /connect/logout, etc. */
     @Bean
     @Order(1)
     SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http) throws Exception {
         http
-            // En Spring Security 7 el configurer se obtiene dentro del lambda y el
-            // securityMatcher debe declararse ahí para no capturar todas las rutas.
             .oauth2AuthorizationServer(authorizationServer -> {
                 http.securityMatcher(authorizationServer.getEndpointsMatcher());
                 authorizationServer.oidc(Customizer.withDefaults());
             })
             .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
             .cors(Customizer.withDefaults())
-            // Si no hay sesión, el navegador va al formulario de login
             .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
                 new LoginUrlAuthenticationEntryPoint("/login"),
                 new MediaTypeRequestMatcher(MediaType.TEXT_HTML)));
         return http.build();
     }
 
-    /** 2) Resto de la app: formulario de login. */
     @Bean
     @Order(2)
     SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
@@ -94,7 +84,6 @@ public class AuthorizationServerConfig {
         return http.build();
     }
 
-    /** Usuario admin en memoria. Credenciales por variables de entorno (ver application.properties). */
     @Bean
     UserDetailsService userDetailsService(PasswordEncoder encoder,
             @Value("${app.admin.user}") String adminUser,
@@ -111,7 +100,6 @@ public class AuthorizationServerConfig {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
-    /** Clientes OAuth2 registrados. */
     @Bean
     RegisteredClientRepository registeredClientRepository(
             PasswordEncoder encoder,

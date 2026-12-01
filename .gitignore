@@ -5,3 +5,5 @@ frontend/.angular/
 frontend/dist/
 .env
 *.log
+
+.fake
