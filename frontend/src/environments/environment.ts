@@ -1,11 +1,9 @@
 export const environment = {
-  production: false,
-  // Gateway RATE (único punto de entrada a los microservicios)
-  apiBaseUrl: 'http://localhost:8080/api',
-  // Authorization Server (OIDC: authorize, token, jwks, logout)
-  authServerUrl: 'http://localhost:9000',
+  production: true,
+  apiBaseUrl: 'https://ev3-production-c80cecf8.up.railway.app/api',
+  authServerUrl: 'https://ev3-production-682043c0.up.railway.app',
   clientId: 'frontend-client',
-  redirectUri: 'http://localhost:4200/',
-  postLogoutRedirectUri: 'http://localhost:4200/',
+  redirectUri: 'https://ev3-production-471d12e6.up.railway.app',
+  postLogoutRedirectUri: 'https://ev3-production-471d12e6.up.railway.app',
   scope: 'openid profile entity-a.read entity-a.write entity-b.read entity-b.write'
 };
