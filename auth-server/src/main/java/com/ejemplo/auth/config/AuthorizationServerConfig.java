@@ -50,40 +50,56 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+/**
+ * Spring Authorization Server (Spring Security 7 / Spring Boot 4).
+ * Usuarios y clientes en memoria: solo para desarrollo local.
+ */
 @Configuration
 @EnableWebSecurity
 public class AuthorizationServerConfig {
 
+    /**
+     * 1) Endpoints del protocolo: /oauth2/authorize, /oauth2/token, /oauth2/jwks,
+     * /connect/logout, etc.
+     */
     @Bean
     @Order(1)
     SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http) throws Exception {
         http
-            .oauth2AuthorizationServer(authorizationServer -> {
-                http.securityMatcher(authorizationServer.getEndpointsMatcher());
-                authorizationServer.oidc(Customizer.withDefaults());
-            })
-            .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
-            .cors(Customizer.withDefaults())
-            .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
-                new LoginUrlAuthenticationEntryPoint("/login"),
-                new MediaTypeRequestMatcher(MediaType.TEXT_HTML)));
+                // En Spring Security 7 el configurer se obtiene dentro del lambda y el
+                // securityMatcher debe declararse ahí para no capturar todas las rutas.
+                .oauth2AuthorizationServer(authorizationServer -> {
+                    http.securityMatcher(authorizationServer.getEndpointsMatcher());
+                    authorizationServer.oidc(Customizer.withDefaults());
+                })
+                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                .cors(Customizer.withDefaults())
+                // Si no hay sesión, el navegador va al formulario de login
+                .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
+                        new LoginUrlAuthenticationEntryPoint("/login"),
+                        new MediaTypeRequestMatcher(MediaType.TEXT_HTML)));
         return http.build();
     }
 
+    /** 2) Resto de la app: formulario de login. */
     @Bean
     @Order(2)
     SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
         http
-            .cors(Customizer.withDefaults())
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/error", "/login", "/css/**").permitAll()
-                .anyRequest().authenticated())
-            .formLogin(form -> form
-                .loginPage("/login")
-                .permitAll());
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/error", "/login", "/css/**").permitAll()
+                        .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .permitAll());
         return http.build();
     }
 
+    /**
+     * Usuario admin en memoria. Credenciales por variables de entorno (ver
+     * application.properties).
+     */
     @Bean
     UserDetailsService userDetailsService(PasswordEncoder encoder,
             @Value("${app.admin.user}") String adminUser,
@@ -100,6 +116,7 @@ public class AuthorizationServerConfig {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
+    /** Clientes OAuth2 registrados. */
     @Bean
     RegisteredClientRepository registeredClientRepository(
             PasswordEncoder encoder,
@@ -127,7 +144,8 @@ public class AuthorizationServerConfig {
                 .build();
 
         // Postman / Thunder Client: cliente confidencial SOLO con scopes de lectura,
-        // para poder demostrar 401 (sin token) y 403 (scope insuficiente) sin login de usuario.
+        // para poder demostrar 401 (sin token) y 403 (scope insuficiente) sin login de
+        // usuario.
         RegisteredClient postman = RegisteredClient.withId(UUID.randomUUID().toString())
                 .clientId("postman-client")
                 .clientSecret(encoder.encode(postmanSecret))
@@ -164,7 +182,9 @@ public class AuthorizationServerConfig {
         return AuthorizationServerSettings.builder().issuer(issuer).build();
     }
 
-    /** CORS: el navegador llama a /oauth2/token y /connect/logout desde el frontend. */
+    /**
+     * CORS: el navegador llama a /oauth2/token y /connect/logout desde el frontend.
+     */
     @Bean
     CorsConfigurationSource corsConfigurationSource(@Value("${app.frontend-origin}") String frontendOrigin) {
         CorsConfiguration cfg = new CorsConfiguration();
@@ -176,7 +196,10 @@ public class AuthorizationServerConfig {
         return source;
     }
 
-    /** Llave RSA que firma los JWT (se regenera en cada arranque: tras reiniciar hay que volver a iniciar sesión). */
+    /**
+     * Llave RSA que firma los JWT (se regenera en cada arranque: tras reiniciar hay
+     * que volver a iniciar sesión).
+     */
     @Bean
     JWKSource<SecurityContext> jwkSource() throws Exception {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
